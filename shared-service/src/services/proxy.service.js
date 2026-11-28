@@ -19,11 +19,11 @@ const ROUTES = [
   { match: prefix('/api/streaks'), service: 'streaks' },
   { match: prefix('/api/challenges'), service: 'streaks' },
   { match: prefix('/api/missed-notes'), service: 'streaks' },
-  { match: /^\/api\/integrations\/google\/callback$/, service: 'time', isPublic: true },
+  { match: /^\/api\/integrations\/google\/callback$/, service: 'time', isPublic: true, slow: true },
   { match: prefix('/api/dashboard'), service: 'time' },
   { match: prefix('/api/calendar'), service: 'time' },
   { match: prefix('/api/milestones'), service: 'time' },
-  { match: prefix('/api/integrations/google'), service: 'time' },
+  { match: prefix('/api/integrations/google'), service: 'time', slow: true }, // talks to Google: longer timeout
 ];
 
 const findRoute = (path) => ROUTES.find((r) => r.match.test(path)) || null;
@@ -52,7 +52,7 @@ async function forward(req, route) {
       headers,
       body: hasBody ? req.body : undefined,
       redirect: 'manual', // the Google callback answers 302: pass it to the browser, do not follow it
-      signal: AbortSignal.timeout(config.upstreamTimeoutMs),
+      signal: AbortSignal.timeout(route.slow ? config.googleTimeoutMs : config.upstreamTimeoutMs),
     });
   } catch (err) {
     logger.warn('upstream_failed', { requestId: req.requestId, upstream: route.service, reason: err.name });

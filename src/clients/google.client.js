@@ -7,7 +7,8 @@ const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const REVOKE_URL = 'https://oauth2.googleapis.com/revoke';
 const CALENDAR_API = 'https://www.googleapis.com/calendar/v3';
-const TIMEOUT_MS = 5000;
+// Google can be slow (first sign-in, creating the calendar): wait up to 30 s per call.
+const TIMEOUT_MS = Number(process.env.GOOGLE_TIMEOUT_MS) || 30000;
 
 // Minimal permission: the app may only create its own secondary calendar and manage the events
 // on calendars it created. It cannot read or change the user's other calendars.

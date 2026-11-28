@@ -25,6 +25,9 @@ const config = {
   },
   // A forwarded request waits longer than the services' own 3-second internal calls.
   upstreamTimeoutMs: Number(process.env.UPSTREAM_TIMEOUT_MS) || 10000,
+  // Google Calendar routes: service-c waits up to 30 s for each Google call, so the gateway waits longer
+  // (kept under nginx's 60 s so the browser gets our JSON error, not nginx's).
+  googleTimeoutMs: Number(process.env.GOOGLE_UPSTREAM_TIMEOUT_MS) || 55000,
 
   // Browser origins allowed to call the gateway (comma separated).
   corsOrigins: (process.env.CORS_ORIGIN || 'http://localhost:8080')
